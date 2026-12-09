@@ -1,0 +1,6 @@
+{
+  "name": "Meridian Admissions",
+  "description": "Mobile-first Android-style student admission registration portal for personal details, contact information, and residential address stored in Firebase.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

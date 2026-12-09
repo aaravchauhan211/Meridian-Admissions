@@ -1,24 +1,20 @@
-# Meridian Admissions
+<div align="center">
+<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
+</div>
 
-Meridian Admissions is a database management systems (DBMS) project.
+# Run and deploy your AI Studio app
 
-## About
+This contains everything you need to run your app locally.
 
-This repository contains the project files and resources for Meridian Admissions.
+View your app in AI Studio: https://ai.studio/apps/cda45c2a-da5f-427c-ae72-2102fc843dad
 
-## Getting Started
+## Run Locally
 
-Clone the repository:
+**Prerequisites:**  Node.js
 
-```bash
-git clone https://github.com/aaravchauhan211/Meridian-Admissions.git
-cd Meridian-Admissions
-```
 
-## Contributing
-
-Contributions are welcome. Please open an issue to discuss a proposed change before submitting a pull request.
-
-## License
-
-No license has been specified for this project.
+1. Install dependencies:
+   `npm install`
+2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
+3. Run the app:
+   `npm run dev`

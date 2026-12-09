@@ -1,0 +1,289 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'dhwanimistry1605@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // --- Validation Blueprint: StudentAdmission ---
+    function isValidOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isValidStudentAdmission(data, expectedOwnerUid) {
+      return data.keys().hasAll([
+          'applicantUid',
+          'applicationNumber',
+          'status',
+          'firstName',
+          'lastName',
+          'dateOfBirth',
+          'gender',
+          'nationality',
+          'program',
+          'admissionTerm',
+          'email',
+          'phone',
+          'guardianName',
+          'guardianPhone',
+          'streetAddress',
+          'city',
+          'stateProvince',
+          'postalCode',
+          'country',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'applicantUid',
+          'applicationNumber',
+          'status',
+          'reviewerNote',
+          'firstName',
+          'lastName',
+          'dateOfBirth',
+          'gender',
+          'nationality',
+          'program',
+          'admissionTerm',
+          'email',
+          'phone',
+          'alternatePhone',
+          'preferredContactMethod',
+          'guardianName',
+          'guardianRelationship',
+          'guardianPhone',
+          'guardianEmail',
+          'streetAddress',
+          'apartmentUnit',
+          'city',
+          'stateProvince',
+          'postalCode',
+          'country',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.applicantUid is string &&
+        isValidId(data.applicantUid) &&
+        data.applicantUid == expectedOwnerUid &&
+        data.applicationNumber is string &&
+        data.applicationNumber.size() >= 15 &&
+        data.applicationNumber.size() <= 32 &&
+        data.applicationNumber.matches('^ADM-[0-9]{4}-[A-Z0-9]{6}$') &&
+        data.status is string &&
+        data.status.size() <= 20 &&
+        data.status in ['submitted', 'approved', 'needs_revision'] &&
+        isValidOptionalString(data, 'reviewerNote', 500) &&
+        data.firstName is string &&
+        data.firstName.size() >= 1 &&
+        data.firstName.size() <= 60 &&
+        data.firstName.matches("^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ '\\-\\.]{0,59}$") &&
+        data.lastName is string &&
+        data.lastName.size() >= 1 &&
+        data.lastName.size() <= 60 &&
+        data.lastName.matches("^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ '\\-\\.]{0,59}$") &&
+        data.dateOfBirth is string &&
+        data.dateOfBirth.size() == 10 &&
+        data.dateOfBirth.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+        data.gender is string &&
+        data.gender.size() <= 30 &&
+        data.gender in ['Female', 'Male', 'Non-Binary', 'Prefer not to say'] &&
+        data.nationality is string &&
+        data.nationality.size() >= 2 &&
+        data.nationality.size() <= 60 &&
+        data.program is string &&
+        data.program.size() <= 60 &&
+        data.program in [
+          'Computer Science',
+          'Electrical Engineering',
+          'Business Administration',
+          'Biomedical Sciences',
+          'Architecture',
+          'Data Science'
+        ] &&
+        data.admissionTerm is string &&
+        data.admissionTerm.size() <= 30 &&
+        data.admissionTerm in ['Fall 2026', 'Spring 2027', 'Fall 2027'] &&
+        data.email is string &&
+        data.email.size() >= 5 &&
+        data.email.size() <= 120 &&
+        data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$') &&
+        data.phone is string &&
+        data.phone.size() >= 7 &&
+        data.phone.size() <= 24 &&
+        data.phone.matches('^\\+?[0-9()\\-\\s]{7,24}$') &&
+        (
+          !('alternatePhone' in data) ||
+          (
+            data.alternatePhone is string &&
+            data.alternatePhone.size() <= 24 &&
+            data.alternatePhone.matches('^$|^\\+?[0-9()\\-\\s]{7,24}$')
+          )
+        ) &&
+        (
+          !('preferredContactMethod' in data) ||
+          (
+            data.preferredContactMethod is string &&
+            data.preferredContactMethod.size() <= 20 &&
+            data.preferredContactMethod in ['Phone Call', 'Email', 'SMS / Text']
+          )
+        ) &&
+        data.guardianName is string &&
+        data.guardianName.size() >= 2 &&
+        data.guardianName.size() <= 100 &&
+        (
+          !('guardianRelationship' in data) ||
+          (
+            data.guardianRelationship is string &&
+            data.guardianRelationship.size() <= 30 &&
+            data.guardianRelationship in ['Mother', 'Father', 'Legal Guardian', 'Other']
+          )
+        ) &&
+        data.guardianPhone is string &&
+        data.guardianPhone.size() >= 7 &&
+        data.guardianPhone.size() <= 24 &&
+        data.guardianPhone.matches('^\\+?[0-9()\\-\\s]{7,24}$') &&
+        (
+          !('guardianEmail' in data) ||
+          (
+            data.guardianEmail is string &&
+            data.guardianEmail.size() <= 120 &&
+            data.guardianEmail.matches('^$|^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+          )
+        ) &&
+        data.streetAddress is string &&
+        data.streetAddress.size() >= 3 &&
+        data.streetAddress.size() <= 160 &&
+        isValidOptionalString(data, 'apartmentUnit', 40) &&
+        data.city is string &&
+        data.city.size() >= 2 &&
+        data.city.size() <= 80 &&
+        data.stateProvince is string &&
+        data.stateProvince.size() >= 2 &&
+        data.stateProvince.size() <= 80 &&
+        data.postalCode is string &&
+        data.postalCode.size() >= 3 &&
+        data.postalCode.size() <= 20 &&
+        data.postalCode.matches('^[A-Za-z0-9\\s\\-]{3,20}$') &&
+        data.country is string &&
+        data.country.size() >= 2 &&
+        data.country.size() <= 80 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function immutableAdmissionFieldsUnchanged() {
+      return incoming().applicantUid == existing().applicantUid &&
+        incoming().applicationNumber == existing().applicationNumber &&
+        incoming().createdAt == existing().createdAt;
+    }
+
+    // --- Collection: /admins/{adminId} ---
+    match /admins/{adminId} {
+      allow get: if isVerifiedUser() && isValidId(adminId) && (request.auth.uid == adminId || isAdmin());
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    // --- Collection: /admissions/{admissionId} ---
+    match /admissions/{admissionId} {
+      allow get: if isVerifiedUser() &&
+        isValidId(admissionId) &&
+        (existing().applicantUid == request.auth.uid || isAdmin());
+
+      allow list: if isVerifiedUser() &&
+        (existing().applicantUid == request.auth.uid || isAdmin());
+
+      allow create: if isVerifiedUser() &&
+        isValidId(admissionId) &&
+        isValidStudentAdmission(incoming(), request.auth.uid) &&
+        incoming().keys().hasAll(['preferredContactMethod', 'guardianRelationship']) &&
+        incoming().status == 'submitted' &&
+        !('reviewerNote' in incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(admissionId) &&
+        isValidStudentAdmission(incoming(), existing().applicantUid) &&
+        immutableAdmissionFieldsUnchanged() &&
+        incoming().updatedAt == request.time && (
+          // Action 1: Applicant edits their own non-approved admission
+          (
+            existing().applicantUid == request.auth.uid &&
+            existing().status != 'approved' &&
+            incoming().status == 'submitted' &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'firstName',
+              'lastName',
+              'dateOfBirth',
+              'gender',
+              'nationality',
+              'program',
+              'admissionTerm',
+              'email',
+              'phone',
+              'alternatePhone',
+              'preferredContactMethod',
+              'guardianName',
+              'guardianRelationship',
+              'guardianPhone',
+              'guardianEmail',
+              'streetAddress',
+              'apartmentUnit',
+              'city',
+              'stateProvince',
+              'postalCode',
+              'country',
+              'status',
+              'updatedAt'
+            ])
+          ) ||
+          // Action 2: Verified administrator reviews admission status and note
+          (
+            isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'status',
+              'reviewerNote',
+              'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isVerifiedUser() &&
+        isValidId(admissionId) && (
+          (existing().applicantUid == request.auth.uid && existing().status != 'approved') ||
+          isAdmin()
+        );
+    }
+  }
+}

@@ -1,0 +1,240 @@
+{
+  "entities": {
+    "StudentAdmission": {
+      "title": "StudentAdmission",
+      "description": "A student admission registration record containing personal details, contact information, and residential address.",
+      "type": "object",
+      "properties": {
+        "applicantUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the applicant who submitted the registration."
+        },
+        "applicationNumber": {
+          "type": "string",
+          "minLength": 15,
+          "maxLength": 32,
+          "pattern": "^ADM-[0-9]{4}-[A-Z0-9]{6}$",
+          "description": "Unique human-readable admission tracking reference."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["submitted", "approved", "needs_revision"],
+          "description": "Current admission review status."
+        },
+        "reviewerNote": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500,
+          "description": "Optional admissions office feedback note set only by authorized administrators."
+        },
+        "firstName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "pattern": "^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ '\\-\\.]{0,59}$",
+          "description": "Student legal first name."
+        },
+        "lastName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "pattern": "^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ '\\-\\.]{0,59}$",
+          "description": "Student legal last name."
+        },
+        "dateOfBirth": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "Date of birth in YYYY-MM-DD format."
+        },
+        "gender": {
+          "type": "string",
+          "enum": ["Female", "Male", "Non-Binary", "Prefer not to say"],
+          "description": "Student gender identity."
+        },
+        "nationality": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Student nationality or citizenship."
+        },
+        "program": {
+          "type": "string",
+          "enum": [
+            "Computer Science",
+            "Electrical Engineering",
+            "Business Administration",
+            "Biomedical Sciences",
+            "Architecture",
+            "Data Science"
+          ],
+          "description": "Selected academic degree program."
+        },
+        "admissionTerm": {
+          "type": "string",
+          "enum": ["Fall 2026", "Spring 2027", "Fall 2027"],
+          "description": "Target enrollment term."
+        },
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 120,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+          "description": "Student contact email address."
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 24,
+          "pattern": "^\\+?[0-9()\\-\\s]{7,24}$",
+          "description": "Primary student phone number."
+        },
+        "alternatePhone": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 24,
+          "pattern": "^$|^\\+?[0-9()\\-\\s]{7,24}$",
+          "description": "Optional secondary phone number."
+        },
+        "preferredContactMethod": {
+          "type": "string",
+          "enum": ["Phone Call", "Email", "SMS / Text"],
+          "description": "Preferred communication channel for admissions updates."
+        },
+        "guardianName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Parent or emergency guardian full name."
+        },
+        "guardianRelationship": {
+          "type": "string",
+          "enum": ["Mother", "Father", "Legal Guardian", "Other"],
+          "description": "Relationship of the emergency guardian to the student."
+        },
+        "guardianPhone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 24,
+          "pattern": "^\\+?[0-9()\\-\\s]{7,24}$",
+          "description": "Parent or emergency guardian phone number."
+        },
+        "guardianEmail": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120,
+          "pattern": "^$|^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+          "description": "Optional parent or emergency guardian email address."
+        },
+        "streetAddress": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160,
+          "description": "Primary street address line."
+        },
+        "apartmentUnit": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40,
+          "description": "Optional apartment, suite, or unit identifier."
+        },
+        "city": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "City or town of residence."
+        },
+        "stateProvince": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "State, province, or region."
+        },
+        "postalCode": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 20,
+          "pattern": "^[A-Za-z0-9\\s\\-]{3,20}$",
+          "description": "ZIP or postal code."
+        },
+        "country": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Country of residence."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the admission registration was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest update."
+        }
+      },
+      "required": [
+        "applicantUid",
+        "applicationNumber",
+        "status",
+        "firstName",
+        "lastName",
+        "dateOfBirth",
+        "gender",
+        "nationality",
+        "program",
+        "admissionTerm",
+        "email",
+        "phone",
+        "preferredContactMethod",
+        "guardianName",
+        "guardianRelationship",
+        "guardianPhone",
+        "streetAddress",
+        "city",
+        "stateProvince",
+        "postalCode",
+        "country",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Trusted admissions administrator record managed server-side or via Firebase Console.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Administrator role identifier."
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Verified administrator email."
+        }
+      },
+      "required": ["role", "email"]
+    }
+  },
+  "firestore": {
+    "/admissions/{admissionId}": {
+      "schema": {
+        "$ref": "#/entities/StudentAdmission"
+      },
+      "description": "PII-isolated student admission registrations accessible only to the owning applicant or verified admissions administrators."
+    },
+    "/admins/{adminId}": {
+      "schema": {
+        "$ref": "#/entities/AdminUser"
+      },
+      "description": "Read-only admissions administrator lookup collection."
+    }
+  }
+}
